@@ -216,3 +216,12 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- Plastic Reservoir experiment outputs ---
+results/
+results_*/
+figures/
+data/            # torchvision MNIST cache
+runs/            # tensorboard
+wandb/
+*.pt             # checkpoints

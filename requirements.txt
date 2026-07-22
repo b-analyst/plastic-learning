@@ -1,0 +1,20 @@
+# Core (Phase 1 — the ablation study)
+torch>=2.3,<2.6
+torchvision>=0.18
+numpy>=1.26,<2.1
+einops>=0.8
+scikit-learn>=1.4
+matplotlib>=3.8
+seaborn>=0.13
+networkx>=3.2
+python-louvain>=0.16      # optional: Louvain modularity (networkx greedy is the fallback)
+pyyaml>=6.0
+tqdm>=4.66
+
+# Logging (either is fine; TrainCfg.log_backend selects)
+tensorboard>=2.15
+# wandb>=0.17
+
+# Phase 2 only (RL control — conditional, see prlib/train/rl.py)
+# gymnasium>=0.29
+# minatar>=1.0.15

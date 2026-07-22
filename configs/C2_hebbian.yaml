@@ -1,0 +1,22 @@
+# C2 — Hebbian-plastic reservoir. Local Oja + decay, unsupervised; only W_out
+# sees the labels. Per-step spectral homeostasis keeps dynamics stable.
+reservoir:
+  n: 1024
+  alpha: 0.3
+  rho: 1.0
+  seed: 0
+rule:
+  name: hebbian
+  eta: 1.0e-3            # Hebbian learning rate (log-sweep)
+  lam: 1.0e-4           # decay
+  homeostasis: true     # per-step spectral-radius renorm (stability)
+  homeostasis_iters: 5
+  renorm_every: 0       # extra exact renorm every k batches (0 = never)
+  pool: last
+train:
+  task: smnist_row
+  batch_size: 128
+  epochs: 20
+  lr_decoder: 1.0e-3
+  device: cuda
+  seed: 0

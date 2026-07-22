@@ -1,0 +1,26 @@
+# Shared defaults (plan Section 5 / 11.2). Condition files override `rule`.
+# Any key omitted here falls back to the dataclass default in prlib/config.py.
+reservoir:
+  n: 1024          # reservoir neurons  (sweep {512, 1024, 2048})
+  d_in: 28         # resolved from the task at build time
+  alpha: 0.3       # leak  (sweep {0.1, 0.3, 0.6, 1.0} for H4)
+  rho: 1.0         # spectral radius at init (edge of chaos)
+  seed: 0
+
+rule:
+  name: frozen     # frozen | hebbian | threefactor | bptt
+  eta: 1.0e-3      # rule learning rate (C2/C3)
+  lam: 1.0e-4      # decay lambda on J
+  gamma: 0.9       # eligibility-trace decay (C3)
+  readout_mode: grad   # ridge | grad (frozen also supports ridge)
+  tbptt_k: 50      # truncated-BPTT window (C4)
+  pool: last       # last | mean readout pooling (classification)
+
+train:
+  task: smnist_row
+  batch_size: 128
+  epochs: 20
+  lr_decoder: 1.0e-3
+  device: cuda
+  seed: 0
+  log_backend: tensorboard
