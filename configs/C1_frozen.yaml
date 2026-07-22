@@ -1,0 +1,18 @@
+# C1 — Frozen reservoir (ESN baseline). J random & fixed; only W_out learns.
+reservoir:
+  n: 1024
+  alpha: 0.3
+  rho: 1.0
+  seed: 0
+rule:
+  name: frozen
+  readout_mode: grad     # or "ridge" for the closed-form classic ESN readout
+  ridge_beta: 1.0e-2
+  pool: last
+train:
+  task: smnist_row
+  batch_size: 128
+  epochs: 20
+  lr_decoder: 1.0e-3
+  device: cuda
+  seed: 0

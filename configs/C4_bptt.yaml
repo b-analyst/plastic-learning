@@ -1,0 +1,18 @@
+# C4 — BPTT (upper bound). J, W_in, b, W_out all trained by backprop-through-time.
+reservoir:
+  n: 1024
+  alpha: 0.3
+  rho: 1.0
+  seed: 0
+rule:
+  name: bptt
+  tbptt_k: 50           # credit horizon; full BPTT when T <= tbptt_k
+  lr_reservoir: 1.0e-3  # reservoir optimizer LR (W_out keeps lr_decoder)
+  pool: last
+train:
+  task: smnist_row
+  batch_size: 128
+  epochs: 20
+  lr_decoder: 1.0e-3
+  device: cuda
+  seed: 0

@@ -1,0 +1,20 @@
+# C3 — Three-factor / e-prop-style (the centerpiece). Eligibility trace x random-
+# feedback learning signal updates J; no weight transport, no BPTT.
+reservoir:
+  n: 1024
+  alpha: 0.3
+  rho: 1.0
+  seed: 0
+rule:
+  name: threefactor
+  eta: 1.0e-3           # three-factor learning rate (log-sweep)
+  lam: 1.0e-4          # decay
+  gamma: 0.9           # eligibility-trace decay (sweep {0.7, 0.9, 0.95})
+  pool: last
+train:
+  task: smnist_row
+  batch_size: 128
+  epochs: 20
+  lr_decoder: 1.0e-3
+  device: cuda
+  seed: 0
