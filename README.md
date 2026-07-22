@@ -93,6 +93,16 @@ notebooks/             ablation_experiments.ipynb  ← Colab entry point
   stabilizer — **per-step spectral-radius homeostasis** — via a cheap warm-started
   power iteration (`Reservoir.renorm_spectral_fast_`), keeping the substrate at the
   edge of chaos. Toggle with `RuleCfg.homeostasis`.
+- **Three-factor stability at large `n`.** C3's eligibility trace `e` has no
+  `1/sqrt(n)` normalization (unlike `J`, `W_in`, and the feedback matrix `B`,
+  which all do), so its contribution to `ΔJ` scales up with `n` in a way nothing
+  in the plan's update compensates for. In a full 20-epoch run this can drift `J`
+  to non-finite at `n≈1024+` (small `n` is unaffected over that many steps). Fixed
+  by extending the same per-step spectral homeostasis used for C2 to C3. A
+  `RuntimeError` is now also raised the instant `J` goes non-finite (in
+  `train_one`), rather than letting a NaN-argmax collapse silently produce a
+  misleadingly-finite accuracy (the giveaway: an *exact* match to the dataset's
+  most-common-class prior, identical across seeds).
 - **Spectral radius.** Exact `eigvals` at init (well-conditioned matrix); robust
   power iteration for the repeated mid-training renorms (LAPACK balancing can fail
   hard on the extreme-magnitude matrices Hebbian potentiation produces).

@@ -11,6 +11,11 @@ rule:
   lam: 1.0e-4          # decay
   gamma: 0.9           # eligibility-trace decay (sweep {0.7, 0.9, 0.95})
   pool: last
+  # Per-step spectral-radius homeostasis (required at n>=512 -- the eligibility
+  # trace has no 1/sqrt(n) normalization, so its contribution to J grows with n
+  # and J can go non-finite over a full run without this; see README).
+  homeostasis: true
+  homeostasis_iters: 5
 train:
   task: smnist_row
   batch_size: 128

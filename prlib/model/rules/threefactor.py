@@ -42,6 +42,19 @@ class ThreeFactorRule(LearningRule):
         Bmat = torch.randn(self.n_classes, self.reservoir.n, generator=g)
         Bmat = Bmat / (self.reservoir.n ** 0.5)
         self.B = Bmat.to(dev)
+        # Per-step spectral-radius homeostasis (same fix as C2/hebbian.py).
+        # The eligibility trace e has O(1) entries with no 1/sqrt(n) normalization,
+        # so its spectral norm scales like a random n x n matrix -- O(sqrt(n)) --
+        # while nothing in the plan's update shrinks that away. At small n the
+        # resulting drift in J is negligible over a few thousand steps; at
+        # n=1024/2048 it compounds over a full 20-epoch run and blows J up to
+        # inf/nan (observed empirically: C3 collapses to exactly the dataset's
+        # class-0 prior frequency at those sizes -- the argmax tie-break on an
+        # all-NaN logits tensor). Homeostasis keeps J at the edge of chaos the
+        # same way it does for C2.
+        self.homeostasis = getattr(cfg, "homeostasis", True)
+        self.homeo_iters = int(getattr(cfg, "homeostasis_iters", 5))
+        self._sr_v = None
 
     def train_step(self, batch, decoder_opt) -> dict:
         self._step += 1
@@ -80,6 +93,9 @@ class ThreeFactorRule(LearningRule):
 
         # ---- THIRD FACTOR: random-feedback update into J (no autograd) ------
         eta, lam = float(cfg.eta), float(cfg.lam)
+        rho = float(R.cfg.rho)
+        if self.homeostasis and self._sr_v is None:
+            self._sr_v = R.new_power_vec()
         with torch.no_grad():
             if seq:
                 probs = torch.softmax(logits.detach(), dim=-1)            # (B,L,C)
@@ -88,10 +104,14 @@ class ThreeFactorRule(LearningRule):
                     Lsig = (err @ self.B).mean(dim=0)                     # (n,)
                     R.J.add_(eta * (Lsig[:, None] * elig_snaps[k]))
                     R.J.mul_(1.0 - lam)
+                    if self.homeostasis:
+                        self._sr_v = R.renorm_spectral_fast_(rho, self._sr_v, self.homeo_iters)
             else:
                 probs = torch.softmax(logits.detach(), dim=-1)           # (B,C)
                 err = probs - onehot(batch.y, self.n_classes)            # (B,C)
                 Lsig = (err @ self.B).mean(dim=0)                        # (n,)
                 R.J.add_(eta * (Lsig[:, None] * elig_snaps[-1]))
                 R.J.mul_(1.0 - lam)
+                if self.homeostasis:
+                    self._sr_v = R.renorm_spectral_fast_(rho, self._sr_v, self.homeo_iters)
         return {"loss": loss.item(), "acc": acc, "sparsity": sparsity(states[-1])}
