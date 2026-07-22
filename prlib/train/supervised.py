@@ -141,6 +141,15 @@ def train_one(cfg: ExpCfg, results_dir: str = "results", verbose: bool = True) -
                 break
             batch = batch.to(device)
             m = rule.train_step(batch, dec_opt)
+            if not torch.isfinite(reservoir.J).all():
+                raise RuntimeError(
+                    f"reservoir.J went non-finite (rule={cfg.rule.name}, task={cfg.train.task}, "
+                    f"n={cfg.reservoir.n}, seed={cfg.train.seed}, epoch={epoch}, batch={bi}). "
+                    f"This is a real instability, not noise -- the resulting accuracy would silently "
+                    f"collapse to the dataset's most-common-class prior via argmax tie-breaking on "
+                    f"NaN logits. Check the learning rule's stabilization (spectral homeostasis / "
+                    f"decay / eta) for this n and task."
+                )
             examples_seen += batch.batch_size
             if not np.isnan(m.get("loss", float("nan"))):
                 ep_loss += m["loss"]
